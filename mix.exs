@@ -40,9 +40,9 @@ defmodule AbsintheGraphqlWS.MixProject do
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:eljiffy, "~> 1.3", only: :bench},
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
-      {:gun, "~> 2.4", only: :test},
       {:jason, "~> 1.4", optional: true},
       {:markdown_formatter, "~> 0.6", only: :dev, runtime: false},
+      {:mint_web_socket, "~> 1.0", optional: true},
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:phoenix, "~> 1.7"}
     ]

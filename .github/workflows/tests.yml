@@ -35,10 +35,8 @@ jobs:
         run: mix format --check-formatted
       - name: Check for unused dependencies
         run: mix deps.unlock --check-unused
-      # GHSA-w4f7-4cxr-rv3c lists cowboy's patched version next to gun's, and
-      # mix_audit applies both to gun. gun is patched from 2.4.0.
       - name: Audit dependencies
-        run: mix deps.audit --ignore-advisory-ids GHSA-w4f7-4cxr-rv3c
+        run: mix deps.audit
       - name: Credo
         run: mix credo --strict
       - name: Dialyzer

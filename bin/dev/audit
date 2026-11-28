@@ -9,9 +9,7 @@ source ".medic/_support/doctor.sh"
 
 check "Check formatting" "mix format --check-formatted" "mix format"
 check "Checking for unused deps" "mix deps.unlock --check-unused" "mix deps.clean --unused --unlock"
-# GHSA-w4f7-4cxr-rv3c lists cowboy's patched version next to gun's, and
-# mix_audit applies both to gun. gun is patched from 2.4.0.
-check "Auditing Elixir deps" "mix deps.audit --ignore-advisory-ids GHSA-w4f7-4cxr-rv3c" "# fix issues"
+check "Auditing Elixir deps" "mix deps.audit" "# fix issues"
 check "Credo" "mix credo --strict" "# fix issues"
 check "Dialyzer" "mix dialyzer" "# fix issues"
 check "Docs can build" "mix docs" "# fix issues"

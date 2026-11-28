@@ -14,7 +14,9 @@
 - Use `Logger.warning/1` rather than the deprecated `Logger.warn/1`
 - Default to Elixir's own `JSON` module, rather than Jason. This needs Elixir 1.18 or later
 - Require Absinthe 1.7, Phoenix 1.7 and Elixir 1.18
-- Run the tests on Bandit, and the test client on gun 2
+- Run the tests on Bandit
+- Build `Absinthe.GraphqlWS.Client` on `Mint.WebSocket` rather than gun. It needs the
+  `mint_web_socket` package in the project's dependencies
 
 ## 0.3.6
 
