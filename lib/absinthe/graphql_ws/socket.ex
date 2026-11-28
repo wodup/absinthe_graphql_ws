@@ -8,6 +8,9 @@ defmodule Absinthe.GraphqlWS.Socket do
   * `schema` - required - The Absinthe schema for the current application (example: `MyAppWeb.Schema`)
   * `keepalive` - optional - Interval in milliseconds to send `:ping` control frames over the websocket.
     Defaults to `30_000` (30 seconds).
+  * `connection_init_timeout` - optional - How long in milliseconds the client has to send a
+    `ConnectionInit` message, before the socket is closed with `4408`. Defaults to `30_000`
+    (30 seconds).
   * `pipeline` - optional - A `{module, function}` tuple defining how to generate an Absinthe pipeline
     for each incoming message. Defaults to `{Absinthe.GraphqlWS.Socket, :absinthe_pipeline}`.
 
@@ -35,11 +38,13 @@ defmodule Absinthe.GraphqlWS.Socket do
   require Logger
 
   @default_keepalive 30_000
+  @default_connection_init_timeout 30_000
 
-  @enforce_keys ~w[absinthe connect_info endpoint handler keepalive pubsub]a
+  @enforce_keys ~w[absinthe connect_info connection_init_timeout endpoint handler keepalive pubsub]a
   defstruct [
     :absinthe,
     :connect_info,
+    :connection_init_timeout,
     :endpoint,
     :handler,
     :keepalive,
@@ -56,6 +61,7 @@ defmodule Absinthe.GraphqlWS.Socket do
           absinthe: map(),
           assigns: map(),
           connect_info: map(),
+          connection_init_timeout: integer(),
           endpoint: module(),
           initialized?: boolean(),
           keepalive: integer(),
@@ -227,6 +233,8 @@ defmodule Absinthe.GraphqlWS.Socket do
         if socket.keepalive > 0,
           do: Process.send_after(self(), :keepalive, socket.keepalive)
 
+        Process.send_after(self(), :connection_init_timeout, socket.connection_init_timeout)
+
         {:ok, socket}
       end
 
@@ -277,6 +285,9 @@ defmodule Absinthe.GraphqlWS.Socket do
     schema = Keyword.fetch!(options, :schema)
     keepalive = Keyword.get(options, :keepalive, @default_keepalive)
 
+    connection_init_timeout =
+      Keyword.get(options, :connection_init_timeout, @default_connection_init_timeout)
+
     absinthe_config = %{
       opts: [
         context: %{
@@ -293,6 +304,7 @@ defmodule Absinthe.GraphqlWS.Socket do
         connect_info: socket.connect_info,
         endpoint: socket.endpoint,
         handler: module,
+        connection_init_timeout: connection_init_timeout,
         keepalive: keepalive,
         pubsub: pubsub
       )

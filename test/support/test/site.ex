@@ -16,6 +16,10 @@ defmodule Test.Site do
     end
   end
 
+  defmodule ShortInitTimeoutSocket do
+    use Absinthe.GraphqlWS.Socket, schema: Test.Site.Schema, connection_init_timeout: 100
+  end
+
   defmodule Resolvers do
     @thing_one %{id: 1, name: "one"}
     @thing_two %{id: 2, name: "two"}
@@ -183,6 +187,13 @@ defmodule Test.Site do
              path: "",
              subprotocols: ["graphql-transport-ws"]
            ]
+
+    @short_init_timeout_socket "/graphql-short-init-timeout"
+    def short_init_timeout_socket, do: @short_init_timeout_socket
+
+    socket @short_init_timeout_socket,
+           Test.Site.ShortInitTimeoutSocket,
+           websocket: [path: "", subprotocols: ["graphql-transport-ws"]]
 
     plug(Plug.Head)
     plug(Test.Site.Router)

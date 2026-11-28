@@ -12,8 +12,8 @@ defmodule Test.Client do
     reply_buffer: []
   ]
 
-  def start, do: GenServer.start(__MODULE__, [])
-  def start_link, do: GenServer.start_link(__MODULE__, [])
+  def start(path \\ Test.Site.Endpoint.socket()), do: GenServer.start(__MODULE__, path)
+  def start_link(path \\ Test.Site.Endpoint.socket()), do: GenServer.start_link(__MODULE__, path)
 
   def close(pid) do
     :ok = GenServer.call(pid, :close)
@@ -25,10 +25,12 @@ defmodule Test.Client do
   def get_new_replies(pid), do: GenServer.call(pid, :get_new_replies, 5000)
   def push(pid, message), do: GenServer.call(pid, {:push, message})
 
-  def init(_args) do
+  # Sends the text as it is, without encoding it as JSON
+  def push_text(pid, text), do: GenServer.call(pid, {:push_text, text})
+
+  def init(path) do
     host = to_charlist(Test.Site.host())
     port = Test.Site.port()
-    path = Test.Site.Endpoint.socket()
 
     with {:ok, gun_pid} <- :gun.open(host, port, %{retry: 0}),
          {:ok, _protocol} <- :gun.await_up(gun_pid, :timer.seconds(5)),
@@ -60,6 +62,11 @@ defmodule Test.Client do
 
   def handle_call({:push, %{} = message}, _from, state) do
     :gun.ws_send(state.gun, {:text, Jason.encode!(message)})
+    {:reply, :ok, state}
+  end
+
+  def handle_call({:push_text, text}, _from, state) do
+    :gun.ws_send(state.gun, {:text, text})
     {:reply, :ok, state}
   end
 
@@ -129,5 +136,5 @@ defmodule Test.Client do
   end
 
   defp debug(msg), do: Logger.debug("[client@#{inspect(self())}] #{msg}")
-  defp warn(msg), do: Logger.warn("[client@#{inspect(self())}] #{msg}")
+  defp warn(msg), do: Logger.warning("[client@#{inspect(self())}] #{msg}")
 end
