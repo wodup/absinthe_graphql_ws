@@ -2,16 +2,19 @@
 
 ## Unpublished
 
-- Remove a subscription from the socket by its topic when the client completes it, rather than
-  leaving it there
+- Remove a subscription from the socket by its topic when the client completes it, rather than leaving
+  it there
 - Accept a `Pong` message from the client, which the protocol allows as a one-way heartbeat
 - Close the socket with `4400` on a message that isn't JSON
 - Close the socket with `4409` when a `Subscribe` reuses the id of an active subscription
 - Close the socket with `4408` when the client sends no `ConnectionInit` within
   `connection_init_timeout`, which defaults to 30 seconds
-- Pass the `Subscribe` message's `operationName` to Absinthe, to pick the operation in a document
-  with several
+- Pass the `Subscribe` message's `operationName` to Absinthe, to pick the operation in a document with
+  several
 - Use `Logger.warning/1` rather than the deprecated `Logger.warn/1`
+- Default to Elixir's own `JSON` module, rather than Jason. This needs Elixir 1.18 or later
+- Require Absinthe 1.7, Phoenix 1.7 and Elixir 1.18
+- Run the tests on Bandit, and the test client on gun 2
 
 ## 0.3.6
 

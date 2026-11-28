@@ -197,24 +197,6 @@ defmodule Test.Site do
 
     plug(Plug.Head)
     plug(Test.Site.Router)
-
-    @doc false
-    def init(:supervisor, config) do
-      {
-        :ok,
-        Keyword.merge(
-          config,
-          debug_errors: false,
-          http: [
-            port: Test.Site.port()
-          ],
-          https: false,
-          secret_key_base: String.duplicate("abcdefgh", 8),
-          server: true,
-          url: [host: Test.Site.host()]
-        )
-      }
-    end
   end
 
   def socket_url, do: Router.Helpers.url(Endpoint) |> URI.merge("/graphql") |> URI.to_string()

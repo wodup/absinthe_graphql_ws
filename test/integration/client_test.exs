@@ -4,7 +4,7 @@ defmodule Absinthe.GraphqlWS.ClientTest do
   alias Absinthe.GraphqlWS.Client
 
   defmodule FakeTransport do
-    def ws_send(_pid, _message) do
+    def ws_send(_pid, _stream_ref, _message) do
     end
 
     def close(_pid) do
@@ -49,7 +49,13 @@ defmodule Absinthe.GraphqlWS.ClientTest do
   describe "handle_call" do
     test "push connection init stores the caller with key connection_init", %{caller_pid: caller_pid, gun_pid: gun_pid} do
       {:noreply, state} =
-        Client.handle_call({:push, %{type: "connection_init"}}, caller_pid, %{queries: %{}, listeners: %{}, gun: gun_pid, transport: FakeTransport})
+        Client.handle_call({:push, %{type: "connection_init"}}, caller_pid, %{
+          queries: %{},
+          listeners: %{},
+          gun: gun_pid,
+          gun_stream_ref: make_ref(),
+          transport: FakeTransport
+        })
 
       assert(state.queries == %{"connection_init" => caller_pid})
       assert(state.gun == gun_pid)
@@ -58,7 +64,9 @@ defmodule Absinthe.GraphqlWS.ClientTest do
     test "push message with id stores the caller on the id", %{caller_pid: caller_pid, gun_pid: gun_pid} do
       message_id = "bapbapaloobaabapbamboo"
 
-      {:noreply, state} = Client.handle_call({:push, %{id: message_id}}, caller_pid, %{queries: %{}, gun: gun_pid, transport: FakeTransport})
+      {:noreply, state} =
+        Client.handle_call({:push, %{id: message_id}}, caller_pid, %{queries: %{}, gun: gun_pid, gun_stream_ref: make_ref(), transport: FakeTransport})
+
       assert(state.queries == %{message_id => caller_pid})
       assert(state.gun == gun_pid)
     end
@@ -83,7 +91,7 @@ defmodule Absinthe.GraphqlWS.ClientTest do
     end
 
     test "gun_ws handles completed requests and removes them from the query map", %{caller_pid: caller_pid} do
-      payload = Jason.encode!(%{id: "easy-message-id", type: "complete"})
+      payload = JSON.encode!(%{id: "easy-message-id", type: "complete"})
       state = %{queries: %{"easy-message-id" => 500, "other-message-id" => 501}, listeners: %{}}
 
       assert(
@@ -93,7 +101,7 @@ defmodule Absinthe.GraphqlWS.ClientTest do
     end
 
     test "gun_ws handles completed subscription feeds and removes them from the listeners map", %{caller_pid: caller_pid} do
-      payload = Jason.encode!(%{id: "easy-message-id", type: "complete"})
+      payload = JSON.encode!(%{id: "easy-message-id", type: "complete"})
       state = %{listeners: %{"easy-message-id" => 500, "other-message-id" => 501}, queries: %{}}
 
       assert(
@@ -106,7 +114,7 @@ defmodule Absinthe.GraphqlWS.ClientTest do
       message = %{"id" => "easy-message-id", "type" => "next", "data" => "foo"}
       state = %{listeners: %{}, queries: %{"easy-message-id" => {self(), :tag}, "other-message-id" => 501}}
 
-      assert({:noreply, ^state} = Client.handle_info({:gun_ws, caller_pid, "stream-ref", {:text, Jason.encode!(message)}}, state))
+      assert({:noreply, ^state} = Client.handle_info({:gun_ws, caller_pid, "stream-ref", {:text, JSON.encode!(message)}}, state))
 
       assert_received({:tag, {:ok, ^message}})
     end
@@ -119,7 +127,7 @@ defmodule Absinthe.GraphqlWS.ClientTest do
         queries: %{"easy-message-id" => {self(), :tag}, "other-message-id" => 501}
       }
 
-      assert({:noreply, ^state} = Client.handle_info({:gun_ws, caller_pid, "stream-ref", {:text, Jason.encode!(message)}}, state))
+      assert({:noreply, ^state} = Client.handle_info({:gun_ws, caller_pid, "stream-ref", {:text, JSON.encode!(message)}}, state))
 
       assert_received({:subscription, "easy-message-id", "foo"})
     end
@@ -130,7 +138,7 @@ defmodule Absinthe.GraphqlWS.ClientTest do
 
       assert(
         {:noreply, %{queries: %{"other-message-id" => 501}, listeners: %{}}} =
-          Client.handle_info({:gun_ws, caller_pid, "stream-ref", {:text, Jason.encode!(message)}}, state)
+          Client.handle_info({:gun_ws, caller_pid, "stream-ref", {:text, JSON.encode!(message)}}, state)
       )
 
       assert_received({:tag, {:ok, ^message}})

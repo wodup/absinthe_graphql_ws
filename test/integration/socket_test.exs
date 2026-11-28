@@ -30,7 +30,7 @@ defmodule Absinthe.GraphqlWS.SocketTest do
   defp assert_json_received(client, payload) do
     assert {:ok, [{:text, json}]} = Test.Client.get_new_replies(client)
     # Compared decoded, as the order of the keys in the JSON isn't fixed
-    assert Jason.decode!(json) == payload
+    assert JSON.decode!(json) == payload
   end
 
   describe "initalization" do

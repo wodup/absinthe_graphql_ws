@@ -61,12 +61,12 @@ defmodule Test.Client do
   end
 
   def handle_call({:push, %{} = message}, _from, state) do
-    :gun.ws_send(state.gun, {:text, Jason.encode!(message)})
+    :gun.ws_send(state.gun, state.gun_stream_ref, {:text, JSON.encode!(message)})
     {:reply, :ok, state}
   end
 
   def handle_call({:push_text, text}, _from, state) do
-    :gun.ws_send(state.gun, {:text, text})
+    :gun.ws_send(state.gun, state.gun_stream_ref, {:text, text})
     {:reply, :ok, state}
   end
 
@@ -97,7 +97,7 @@ defmodule Test.Client do
     {:noreply, %{state | reply_buffer: [frame | state.reply_buffer]}}
   end
 
-  def handle_info({:gun_down, _pid, :ws, :closed, _, _}, state) do
+  def handle_info({:gun_down, _pid, _protocol, _reason, _killed_streams}, state) do
     warn("gun down")
     {:noreply, %{state | connected?: false}}
   end
