@@ -63,6 +63,8 @@ connection. By default, the socket will reply with a `connection_ack` message in
 payload.
 
 If `c:Absinthe.GraphqlWS.Socket.handle_init/2` is implemented on the socket, then it will be called.
+Returning `{:ok, payload, socket}` acknowledges the connection. Returning `{:error, socket}` or
+`{:error, reason, socket}` rejects it, closing the socket with `4403`.
 
 #### handle_message/2
 

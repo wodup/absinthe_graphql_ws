@@ -15,6 +15,9 @@
 - Default to Elixir's own `JSON` module, rather than Jason. This needs Elixir 1.18 or later
 - Require Absinthe 1.7, Phoenix 1.7 and Elixir 1.18
 - Run the tests on Bandit
+- A socket no longer depends on its schema at compile time, so it isn't recompiled whenever something
+  the schema uses changes. A socket without a `:schema` fails to compile, rather than warning
+- Document the values `c:Absinthe.GraphqlWS.Socket.handle_init/2` may return, which the code handles
 - Build `Absinthe.GraphqlWS.Client` on `Mint.WebSocket` rather than gun. It needs the
   `mint_web_socket` package in the project's dependencies
 

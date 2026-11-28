@@ -40,6 +40,18 @@ defmodule Absinthe.GraphqlWS.SocketTest do
     end
   end
 
+  describe "use Absinthe.GraphqlWS.Socket" do
+    test "requires a schema" do
+      assert_raise ArgumentError, ~r/must specify `:schema`/, fn ->
+        Code.compile_string("""
+        defmodule Test.SocketWithoutSchema do
+          use Absinthe.GraphqlWS.Socket
+        end
+        """)
+      end
+    end
+  end
+
   describe "on ConnectionInit" do
     setup :setup_client
 
